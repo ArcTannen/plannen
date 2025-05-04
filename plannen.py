@@ -4,8 +4,9 @@ from os.path import exists, join
 
 
 class Checklist:
-    def __init__(self, name):
+    def __init__(self, name="Checklist", datetime_created=datetime.datetime.now()):
         self.name = name
+        self.datetime_created = datetime_created
         self.items = list()
 
     def __str__(self):
@@ -46,11 +47,11 @@ class Checklist:
 
 
 class ChecklistItem:
-    def __init__(self, index, text, datetime_created=None, datetime_checked=None):
+    def __init__(self, index, text, checked=False, datetime_created=datetime.datetime.now(), datetime_checked=None):
         self.index = index
         self.text = text
-        self.checked = False
-        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
+        self.checked = checked
+        self.datetime_created = datetime_created
         self.datetime_checked = datetime_checked
 
     def __str__(self):
@@ -100,11 +101,11 @@ class Notes:
 
 
 class NoteItem:
-    def __init__(self, index, title, text, datetime_created=None):
+    def __init__(self, index, title="New Note", text="", datetime_created=datetime.datetime.now()):
         self.index = index
         self.title = title
         self.text = text
-        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
+        self.datetime_created = datetime_created
 
     def __str__(self):
         return f"{self.index}: {self.title}\n{self.text}\n{self.datetime_created}"
