@@ -7,6 +7,7 @@
 #:set LTGRAY (90/255, 90/255, 90/255, 1)
 
 
+# UTILS
 <LabelBG@Label>
   background_color: (0, 0, 0, 0)
   canvas.before:
@@ -32,6 +33,7 @@
       radius: [dp(self.button_radius)]
 
 
+# PLANNEN
 <CalendarHeader@LabelBG>
   font_size: dp(32)
   background_color: DKGRAY
@@ -46,6 +48,10 @@
 
 
 <CalendarView>
+  header: header
+  weekdays: weekdays
+  days: days
+
   BoxLayout:
     orientation: 'vertical'
     size: root.size
@@ -53,83 +59,13 @@
     CalendarHeader:
       id: header
       size_hint: 1, .25
-      text: "May 2025"
 
     BoxLayout:
       id: weekdays
       size_hint: 1, .1
 
-      CalendarWeekday:
-        text: "Sun"
-
-      CalendarWeekday:
-        text: "Mon"
-
-      CalendarWeekday:
-        text: "Tue"
-
-      CalendarWeekday:
-        text: "Wed"
-
-      CalendarWeekday:
-        text: "Thu"
-
-      CalendarWeekday:
-        text: "Fri"
-
-      CalendarWeekday:
-        text: "Sat"
-
-    # Days
     GridLayout:
       id: days
       cols: 7
       spacing: 2
       padding: 2
-
-      CalendarDay:
-        color: LTGRAY
-        text: "27"
-
-      CalendarDay:
-        color: LTGRAY
-        text: "28"
-
-      CalendarDay:
-        color: LTGRAY
-        text: "29"
-
-      CalendarDay:
-        color: LTGRAY
-        text: "30"
-
-      CalendarDay:
-        text: "1"
-
-      CalendarDay:
-        text: "2"
-
-      CalendarDay:
-        text: "3"
-
-      CalendarDay:
-        text: "4"
-
-      CalendarDay:
-        text: "5"
-
-      CalendarDay:
-        text: "6"
-
-      CalendarDay:
-        text: "7"
-
-      CalendarDay:
-        text: "8"
-
-      CalendarDay:
-        text: "9"
-
-      CalendarDay:
-        text: "10"
-
