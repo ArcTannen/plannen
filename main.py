@@ -5,13 +5,13 @@ from kivy.app import App
 from kivy.uix.widget import Widget
 
 
-class Plannen(Widget):
+class CalendarView(Widget):
     pass
 
 
 class PlannenApp(App):
     def build(self):
-        return Plannen()
+        return CalendarView()
 
 
 if __name__ == '__main__':
