@@ -32,20 +32,22 @@ class CalendarView(Widget):
     weekdays = ObjectProperty(None)
     days = ObjectProperty(None)
 
-    def __init__(self, **kwargs):
+    def __init__(self, month=None, year=None, dt=None, **kwargs):
         super().__init__(**kwargs)
 
-        now = datetime.datetime.now()
+        dt = dt if dt is not None else datetime.datetime.now()
+        month = month if month is not None else dt.month
+        year = year if year is not None else dt.year
         cal = calendar.Calendar(calendar.SUNDAY)
 
-        self.header.text = f'{calendar.month_name[now.month]} {now.year}'
+        self.header.text = f'{calendar.month_name[month]} {year}'
 
-        for weekday in range(7):
+        for weekday in cal.iterweekdays():
             self.weekdays.add_widget(CalendarWeekday(text=calendar.day_name[weekday][:3]))
 
-        for year, month, day, weekday in cal.itermonthdays4(now.year, now.month):
-            color = (1, 1, 1, 1) if month == now.month else (90/255, 90/255, 90/255, 1)
-            self.days.add_widget(CalendarDay(text=str(day), color=color))
+        for _year, _month, _day, _weekday in cal.itermonthdays4(year, month):
+            color = (1, 1, 1, 1) if _month == month else (90/255, 90/255, 90/255, 1)
+            self.days.add_widget(CalendarDay(text=str(_day), color=color))
 
 
 class PlannenApp(App):
