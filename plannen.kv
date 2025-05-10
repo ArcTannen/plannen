@@ -8,7 +8,7 @@
 
 
 # UTILS
-<LabelBG@Label>
+<LabelBG@Label>:
   background_color: (0, 0, 0, 0)
   canvas.before:
     Color:
@@ -18,7 +18,17 @@
       size: self.size
 
 
-<RoundedButton@Button>
+<BoxLayoutBG@BoxLayout>:
+  background_color: (0, 0, 0, 0)
+  canvas.before:
+    Color:
+      rgba: self.background_color
+    Rectangle:
+      pos: self.pos
+      size: self.size
+
+
+<RoundedButton@Button>:
   button_color: (0, 0, 0, 0)
   button_radius: 10
   # Rounded Button
@@ -34,38 +44,40 @@
 
 
 # PLANNEN
-<CalendarHeader@LabelBG>
+<CalendarHeader@LabelBG>:
   font_size: dp(32)
   background_color: DKGRAY
 
 
-<CalendarWeekday@LabelBG>
+<CalendarWeekdays@BoxLayoutBG>:
   background_color: GRAY
 
 
-<CalendarDay@RoundedButton>
+<CalendarDay@RoundedButton>:
   button_color: DKGRAY
+  color: (1, 1, 1, 1)
 
 
-<CalendarView>
-  header: header
+<CalendarView>:
   weekdays: weekdays
-  days: days
 
   BoxLayout:
     orientation: 'vertical'
     size: root.size
 
     CalendarHeader:
-      id: header
+      text: root.header
       size_hint: 1, .25
 
-    BoxLayout:
+    CalendarWeekdays:
       id: weekdays
       size_hint: 1, .1
 
-    GridLayout:
-      id: days
-      cols: 7
-      spacing: 2
-      padding: 2
+    RecycleView:
+      data: root.days_for_widgets
+      viewclass: 'CalendarDay'
+      RecycleGridLayout:
+        cols: 7
+        spacing: dp(2)
+        padding: dp(2)
+        default_size_hint: 1, 1

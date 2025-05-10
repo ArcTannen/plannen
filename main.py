@@ -6,31 +6,20 @@ kivy.require('2.3.1')
 from kivy.app import App
 from kivy.uix.widget import Widget
 from kivy.uix.label import Label
-from kivy.uix.button import Button
-from kivy.properties import ObjectProperty
+from kivy.properties import StringProperty, NumericProperty, \
+                            ListProperty, ObjectProperty, AliasProperty
 from kivy.core.window import Window
 
 
-class LabelBG(Label):
-    pass
-
-
-class RoundedButton(Button):
-    pass
-
-
-class CalendarWeekday(LabelBG):
-    pass
-
-
-class CalendarDay(RoundedButton):
-    pass
-
-
 class CalendarView(Widget):
-    header = ObjectProperty(None)
-    weekdays = ObjectProperty(None)
-    days = ObjectProperty(None)
+    header = StringProperty()
+    weekdays = ObjectProperty()
+    month = NumericProperty()
+    year = NumericProperty()
+    days = ListProperty()
+
+    first_day = calendar.SUNDAY
+    cal = calendar.Calendar(first_day)
 
     def __init__(self, month=None, year=None, dt=None, **kwargs):
         super().__init__(**kwargs)
@@ -38,16 +27,30 @@ class CalendarView(Widget):
         dt = dt if dt is not None else datetime.datetime.now()
         month = month if month is not None else dt.month
         year = year if year is not None else dt.year
-        cal = calendar.Calendar(calendar.SUNDAY)
+        self.month = month
+        self.year = year
 
-        self.header.text = f'{calendar.month_name[month]} {year}'
+        self.set_header()
+        self.set_weekdays()
+        self.set_days()
 
-        for weekday in cal.iterweekdays():
-            self.weekdays.add_widget(CalendarWeekday(text=calendar.day_name[weekday][:3]))
+    def set_header(self, text=None):
+        self.header = text if text is not None else f'{calendar.month_name[self.month]} {self.year}'
 
-        for _year, _month, _day, _weekday in cal.itermonthdays4(year, month):
-            color = (1, 1, 1, 1) if _month == month else (90/255, 90/255, 90/255, 1)
-            self.days.add_widget(CalendarDay(text=str(_day), color=color))
+    def set_weekdays(self):
+        for weekday in self.cal.iterweekdays():
+            self.weekdays.add_widget(Label(text=calendar.day_name[weekday][:3]))
+
+    def set_days(self):
+        self.days = self.cal.itermonthdays4(self.year, self.month)
+
+    def _get_days_for_widgets(self):
+        return [{
+            'text': str(day),
+            'disabled': month != self.month}
+            for year, month, day, weekday in self.days]
+
+    days_for_widgets = AliasProperty(_get_days_for_widgets, bind=['days'])
 
 
 class PlannenApp(App):
