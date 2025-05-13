@@ -3,19 +3,74 @@ import json
 from os.path import exists, join
 
 
+class Planner:
+    def __init__(self):
+        self.items = {}
+
+    def __str__(self):
+        return str(self.items)
+
+    def add(self, title, datetime_list, text=""):
+        dt_created = datetime.datetime.now()
+        for dt in datetime_list:
+            if dt not in self.items:
+                self.items[dt] = []
+            index = len(self.items[dt])
+            self.items[dt].append(PlannerItem(index, title, datetime_list, text, dt_created))
+
+    def edit(self, dt, index, title=None, text=None):
+        if title is not None:
+            self.items[dt][index].title = title
+        if text is not None:
+            self.items[dt][index].text = text
+
+    def remove(self, dt, index):
+        item = self.items[dt][index]
+        dt_list = item.datetime_list
+        dt_list.remove(dt)
+        # Remove references to this dt from other items. (Surely there's a better way to do this.)
+        for d in dt_list:
+            for _item in self.items[d]:
+                if _item.datetime_created == item.datetime_created:
+                    _item.datetime_list = dt_list
+        # Remove item from planner
+        self.items[dt].pop(index)
+        for i in range(index, len(self.items[dt])):
+            self.items[dt][i].index = i
+
+    def clear(self):
+        self.items.clear()
+
+    def print(self, show_name=True):
+        if show_name:
+            print("Planner")
+        for dt, item in self.items.items():
+            print(dt)
+            for i in item:
+                print(f"{i.title}: {i.text}")
+            print()
+
+
+class PlannerItem:
+    def __init__(self, index, title, datetime_list, text="", datetime_created=None):
+        self.index = index
+        self.title = title
+        self.datetime_list = list(datetime_list)
+        self.text = text
+        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
+
+    def __str__(self):
+        return str(self.__dict__)
+
+
 class Checklist:
     def __init__(self, name="Checklist", datetime_created=None):
         self.name = name
         self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
-        self.items = list()
+        self.items = []
 
     def __str__(self):
-        _str = ""
-        for item in self.items:
-            if _str:
-                _str += '\n'
-            _str += str(item)
-        return f"{self.name}\n{_str}"
+        return str(self.__dict__)
 
     def add(self, text):
         index = len(self.items)
@@ -55,7 +110,7 @@ class ChecklistItem:
         self.datetime_checked = datetime_checked
 
     def __str__(self):
-        return f"{self.text}\t[{str(self.checked)[:1]}] ({self.index})"
+        return str(self.__dict__)
 
     def check(self):
         self.checked = not self.checked
@@ -64,24 +119,19 @@ class ChecklistItem:
 
 class Notes:
     def __init__(self):
-        self.items = list()
+        self.items = []
 
     def __str__(self):
-        _str = ""
-        for item in self.items:
-            if _str:
-                _str += '\n'
-            _str += str(item)
-        return f"Notes\n{_str}"
+        return str(self.items)
 
-    def add(self, title, text):
+    def add(self, title, text=""):
         index = len(self.items)
         self.items.append(NoteItem(index, title, text))
 
     def edit(self, index, title=None, text=None):
-        if not title is None:
+        if title is not None:
             self.items[index].title = title
-        if not text is None:
+        if text is not None:
             self.items[index].text = text
 
     def remove(self, index):
@@ -91,7 +141,6 @@ class Notes:
 
     def clear(self):
         self.items.clear()
-
 
     def print(self, show_name=True):
         if show_name:
@@ -108,7 +157,7 @@ class NoteItem:
         self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
 
     def __str__(self):
-        return f"{self.index}: {self.title}\n{self.text}\n{self.datetime_created}"
+        return str(self.__dict__)
 
 
 if __name__ == '__main__':

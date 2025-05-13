@@ -8,7 +8,7 @@ from kivy.uix.widget import Widget
 from kivy.uix.label import Label
 from kivy.properties import StringProperty, NumericProperty, \
                             ListProperty, ObjectProperty, AliasProperty
-from kivy.core.window import Window
+#from kivy.core.window import Window
 
 
 class CalendarView(Widget):
