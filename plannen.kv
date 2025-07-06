@@ -8,18 +8,8 @@
 
 
 # UTILS
-<LabelBG@Label>:
-  background_color: (0, 0, 0, 0)
-  canvas.before:
-    Color:
-      rgba: self.background_color
-    Rectangle:
-      pos: self.pos
-      size: self.size
-
-
-<BoxLayoutBG@BoxLayout>:
-  background_color: (0, 0, 0, 0)
+<Background@Widget>:
+  background_color: 0, 0, 0, 0
   canvas.before:
     Color:
       rgba: self.background_color
@@ -29,11 +19,11 @@
 
 
 <RoundedButton@Button>:
-  button_color: (0, 0, 0, 0)
+  button_color: 0, 0, 0, 0
   button_radius: 10
   # Rounded Button
   background_normal: ''
-  background_color: (0, 0, 0, 0)
+  background_color: 0, 0, 0, 0
   canvas.before:
     Color:
       rgba: self.button_color
@@ -44,18 +34,18 @@
 
 
 # PLANNEN
-<CalendarHeader@LabelBG>:
+<CalendarHeader@Label+Background>:
   font_size: dp(32)
   background_color: DKGRAY
 
 
-<CalendarWeekdays@BoxLayoutBG>:
+<CalendarWeekdays@BoxLayout+Background>:
   background_color: GRAY
 
 
 <CalendarDay@RoundedButton>:
   button_color: DKGRAY
-  color: (1, 1, 1, 1)
+  color: 1, 1, 1, 1
 
 
 <CalendarView>:
