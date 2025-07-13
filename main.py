@@ -53,10 +53,20 @@ class CalendarView(Widget):
     days_for_widgets = AliasProperty(_get_days_for_widgets, bind=['days'])
 
 
+class NotesView(Widget):
+    pass
+
+
+class ChecklistView(Widget):
+    pass
+
+
 class PlannenApp(App):
     def build(self):
         #Window.clearcolor = (1, 1, 1, 1)
-        return CalendarView()
+        #return CalendarView()
+        #return NotesView()
+        return ChecklistView()
 
 
 if __name__ == '__main__':
