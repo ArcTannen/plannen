@@ -3,6 +3,13 @@ import json
 from os.path import exists, join
 
 
+_data_dir = ''
+
+#planner = Planner()
+#checklists = Checklists()
+#notes = Notes()
+
+
 class Planner:
     def __init__(self):
         self.items = {}
@@ -63,6 +70,35 @@ class PlannerItem:
         return str(self.__dict__)
 
 
+class Checklists:
+    def __init__(self):
+        self.items = []
+
+    def __getitem__(self, index):
+        return self.items[index]
+
+    def __str__(self):
+        return str(self.items)
+
+    def add(self, name="Checklist", datetime_created=None):
+        self.items.append(Checklist(name, datetime_created))
+
+    def edit(self, index, name):
+        self.items[index].name = name
+
+    def remove(self, index):
+        self.items.pop(index)
+
+    def clear(self):
+        self.items.clear()
+
+    def print(self, show_header=True, show_names=True):
+        if show_header:
+            print("Checklists")
+        for item in self.items:
+            item.print(show_names)
+
+
 class Checklist:
     def __init__(self, name="Checklist", datetime_created=None):
         self.name = name
@@ -114,6 +150,8 @@ class ChecklistItem:
 
     def check(self):
         self.checked = not self.checked
+        if self.checked:
+            self.datetime_checked = datetime.datetime.now()
         return self.checked
 
 
@@ -121,8 +159,39 @@ class Notes:
     def __init__(self):
         self.items = []
 
+    def __getitem__(self, index):
+        return self.items[index]
+
     def __str__(self):
         return str(self.items)
+
+    def add(self, name="Notes", datetime_created=None):
+        self.items.append(NoteList(name, datetime_created))
+
+    def edit(self, index, name):
+        self.items[index].name = name
+
+    def remove(self, index):
+        self.items.pop(index)
+
+    def clear(self):
+        self.items.clear()
+
+    def print(self, show_header=True, show_names=True):
+        if show_header:
+            print("Notes")
+        for item in self.items:
+            item.print(show_names)
+
+
+class NoteList:
+    def __init__(self, name="Notes", datetime_created=None):
+        self.name = name
+        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
+        self.items = []
+
+    def __str__(self):
+        return str(self.__dict__)
 
     def add(self, title, text=""):
         index = len(self.items)
@@ -144,7 +213,7 @@ class Notes:
 
     def print(self, show_name=True):
         if show_name:
-            print("Notes")
+            print(self.name)
         for item in self.items:
             print(f"{item.title}  [{item.datetime_created}]\n{item.text}")
 
@@ -161,40 +230,43 @@ class NoteItem:
 
 
 if __name__ == '__main__':
-    # Checklist Test
-    todo = Checklist("Todo")
-    todo.add("Code Plannen")
-    todo.add("Test Plannen")
+    pass
+    #load()
 
-    todo.print()
-    print()
+    ## Checklist Test
+    #todo = Checklist("Todo")
+    #todo.add("Code Plannen")
+    #todo.add("Test Plannen")
 
-    todo.check(0)
-    if todo.check(1):
-        print(todo, '\n')
+    #todo.print()
+    #print()
 
-    todo.edit(0, "CODE PLANNEN!")
+    #todo.check(0)
+    #if todo.check(1):
+    #    print(todo, '\n')
 
-    todo.print()
-    print()
+    #todo.edit(0, "CODE PLANNEN!")
 
-    todo.remove(0)
-    print(todo, '\n')
+    #todo.print()
+    #print()
+
+    #todo.remove(0)
+    #print(todo, '\n')
 
 
-    # Notes Test
-    notes = Notes()
-    notes.add("Note 1", "This is a test note.")
-    notes.add("New Note", "Here is another new test note.")
+    ## Notes Test
+    #notes = NoteList("Notes")
+    #notes.add("Note 1", "This is a test note.")
+    #notes.add("New Note", "Here is another new test note.")
 
-    notes.edit(0, "Note One")
+    #notes.edit(0, "Note One")
 
-    notes.edit(0, text="This is an edited test note.")
+    #notes.edit(0, text="This is an edited test note.")
 
-    notes.print()
-    print()
+    #notes.print()
+    #print()
 
-    notes.edit(0, "Note 1", "This is the original test note.")
+    #notes.edit(0, "Note 1", "This is the original test note.")
 
-    notes.remove(0)
-    print(notes)
+    #notes.remove(0)
+    #print(notes)
