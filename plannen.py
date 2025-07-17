@@ -17,7 +17,7 @@ class Planner:
     def __str__(self):
         return str(self.items)
 
-    def add(self, title, datetime_list, text=""):
+    def add_plan(self, title, datetime_list, text=""):
         dt_created = datetime.datetime.now()
         for dt in datetime_list:
             if dt not in self.items:
@@ -25,25 +25,27 @@ class Planner:
             index = len(self.items[dt])
             self.items[dt].append(PlannerItem(index, title, datetime_list, text, dt_created))
 
-    def edit(self, dt, index, title=None, text=None):
+    def edit_plan(self, plan_dt, plan_index, title=None, text=None):
+        # TODO: Only edits item at plan_dt, need option to propagate to same item at other dt's
         if title is not None:
-            self.items[dt][index].title = title
+            self.items[plan_dt][plan_index].title = title
         if text is not None:
-            self.items[dt][index].text = text
+            self.items[plan_dt][plan_index].text = text
 
-    def remove(self, dt, index):
-        item = self.items[dt][index]
+    def remove_plan(self, plan_dt, plan_index):
+        # TODO: Only removes item at plan_dt, need option to remove same item at other dt's
+        item = self.items[plan_dt][plan_index]
         dt_list = item.datetime_list
-        dt_list.remove(dt)
+        dt_list.remove(plan_dt)
         # Remove references to this dt from other items. (Surely there's a better way to do this.)
         for d in dt_list:
             for _item in self.items[d]:
                 if _item.datetime_created == item.datetime_created:
                     _item.datetime_list = dt_list
         # Remove item from planner
-        self.items[dt].pop(index)
-        for i in range(index, len(self.items[dt])):
-            self.items[dt][i].index = i
+        self.items[plan_dt].pop(plan_index)
+        for i in range(plan_index, len(self.items[plan_dt])):
+            self.items[plan_dt][i].index = i
 
     def clear(self):
         self.items.clear()
@@ -80,14 +82,29 @@ class Checklists:
     def __str__(self):
         return str(self.items)
 
-    def add(self, name="Checklist", datetime_created=None):
+    def add_list(self, name="Checklist", datetime_created=None):
         self.items.append(Checklist(name, datetime_created))
 
-    def edit(self, index, name):
-        self.items[index].name = name
+    def edit_list(self, list_index, name):
+        self.items[list_index].name = name
 
-    def remove(self, index):
-        self.items.pop(index)
+    def remove_list(self, list_index):
+        self.items.pop(list_index)
+
+    def add_item(self, list_index, text):
+        self.items[list_index].add_item(text)
+
+    def check_item(self, list_index, item_index):
+        return self.items[list_index].check_item(item_index)
+
+    def edit_item(self, list_index, item_index, text):
+        self.items[list_index].edit_item(item_index, text)
+
+    def remove_item(self, list_index, item_index):
+        self.items[list_index].remove_item(item_index)
+
+    def item_checked(self, list_index, item_index):
+        return self.items[list_index].item_checked(item_index)
 
     def clear(self):
         self.items.clear()
@@ -108,26 +125,26 @@ class Checklist:
     def __str__(self):
         return str(self.__dict__)
 
-    def add(self, text):
+    def add_item(self, text):
         index = len(self.items)
         self.items.append(ChecklistItem(index, text))
 
-    def edit(self, index, text):
-        self.items[index].text = text
+    def check_item(self, item_index):
+        return self.items[item_index].check()
 
-    def remove(self, index):
-        self.items.pop(index)
-        for i in range(index, len(self.items)):
+    def edit_item(self, item_index, text):
+        self.items[item_index].text = text
+
+    def remove_item(self, item_index):
+        self.items.pop(item_index)
+        for i in range(item_index, len(self.items)):
             self.items[i].index = i
 
     def clear(self):
         self.items.clear()
 
-    def check(self, index):
-        return self.items[index].check()
-
-    def checked(self, index):
-        return self.items[index].checked
+    def item_checked(self, item_index):
+        return self.items[item_index].checked
 
     def print(self, show_name=True):
         if show_name:
@@ -158,22 +175,33 @@ class ChecklistItem:
 class Notes:
     def __init__(self):
         self.items = []
+        # New users start with a default Notes list
+        self.add_list()
 
-    def __getitem__(self, index):
-        return self.items[index]
+    def __getitem__(self, list_index):
+        return self.items[list_index]
 
     def __str__(self):
         return str(self.items)
 
-    def add(self, name="Notes", datetime_created=None):
+    def add_list(self, name="Notes", datetime_created=None):
         self.items.append(NoteList(name, datetime_created))
 
-    def edit(self, index, name):
-        self.items[index].name = name
+    def edit_list(self, list_index, name):
+        self.items[list_index].name = name
 
-    def remove(self, index):
-        self.items.pop(index)
+    def remove_list(self, list_index):
+        self.items.pop(list_index)
 
+    def add_note(self, list_index, title, text=""):
+        self.items[list_index].add_note(title, text)
+    
+    def edit_note(self, list_index, note_index, title=None, text=None):
+        self.items[list_index].edit_note(note_index, title, text)
+    
+    def remove_note(self, list_index, note_index):
+        self.items[list_index].remove_note(note_index)
+    
     def clear(self):
         self.items.clear()
 
@@ -193,19 +221,19 @@ class NoteList:
     def __str__(self):
         return str(self.__dict__)
 
-    def add(self, title, text=""):
+    def add_note(self, title, text=""):
         index = len(self.items)
         self.items.append(NoteItem(index, title, text))
 
-    def edit(self, index, title=None, text=None):
+    def edit_note(self, note_index, title=None, text=None):
         if title is not None:
-            self.items[index].title = title
+            self.items[note_index].title = title
         if text is not None:
-            self.items[index].text = text
+            self.items[note_index].text = text
 
-    def remove(self, index):
-        self.items.pop(index)
-        for i in range(index, len(self.items)):
+    def remove_note(self, note_index):
+        self.items.pop(note_index)
+        for i in range(note_index, len(self.items)):
             self.items[i].index = i
 
     def clear(self):
