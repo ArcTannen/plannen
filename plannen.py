@@ -76,8 +76,8 @@ class Checklists:
     def __init__(self):
         self.items = []
 
-    def __getitem__(self, index):
-        return self.items[index]
+    def __getitem__(self, list_index):
+        return self.items[list_index]
 
     def __str__(self):
         return str(self.items)
