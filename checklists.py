@@ -8,11 +8,8 @@ class Checklists:
     def __getitem__(self, list_index):
         return self.items[list_index]
 
-    def __str__(self):
-        return str(self.items)
-
-    def add_list(self, name="Checklist", datetime_created=None):
-        self.items.append(Checklist(name, datetime_created))
+    def add_list(self, name="Checklist"):
+        self.items.append(Checklist(name))
 
     def edit_list(self, list_index, name):
         self.items[list_index].name = name
@@ -38,6 +35,19 @@ class Checklists:
     def clear(self):
         self.items.clear()
 
+    def load(self, data):
+        for _checklist in data:
+            checklist = Checklist(_checklist['name'], _checklist['datetime_created'])
+            checklist.items = [
+                ChecklistItem(item['text'], item['checked'], item['datetime_created'], item['datetime_checked']) for item in _checklist['items']
+            ]
+            self.items.append(checklist)
+
+    @property
+    def data(self):
+        return [checklist.data for checklist in self.items]
+
+    # TEMP
     def print(self, show_header=True, show_names=True):
         if show_header:
             print("Checklists")
@@ -48,11 +58,8 @@ class Checklists:
 class Checklist:
     def __init__(self, name="Checklist", datetime_created=None):
         self.name = name
-        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
+        self.datetime_created = str(datetime.datetime.now()) if datetime_created is None else str(datetime_created)
         self.items = []
-
-    def __str__(self):
-        return str(self.__dict__)
 
     def add_item(self, text):
         self.items.append(ChecklistItem(text))
@@ -72,6 +79,13 @@ class Checklist:
     def item_checked(self, item_index):
         return self.items[item_index].checked
 
+    @property
+    def data(self):
+        data = self.__dict__
+        data['items'] = [item.__dict__ for item in self.items]
+        return data
+
+    # TEMP
     def print(self, show_name=True):
         if show_name:
             print(self.name)
@@ -84,14 +98,11 @@ class ChecklistItem:
     def __init__(self, text, checked=False, datetime_created=None, datetime_checked=None):
         self.text = text
         self.checked = checked
-        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
-        self.datetime_checked = datetime_checked
-
-    def __str__(self):
-        return str(self.__dict__)
+        self.datetime_created = str(datetime.datetime.now()) if datetime_created is None else str(datetime_created)
+        self.datetime_checked = str(datetime_checked)
 
     def check(self):
         self.checked = not self.checked
         if self.checked:
-            self.datetime_checked = datetime.datetime.now()
+            self.datetime_checked = str(datetime.datetime.now())
         return self.checked

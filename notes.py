@@ -8,11 +8,8 @@ class Notes:
     def __getitem__(self, list_index):
         return self.items[list_index]
 
-    def __str__(self):
-        return str(self.items)
-
-    def add_list(self, name="Notes", datetime_created=None):
-        self.items.append(NoteList(name, datetime_created))
+    def add_list(self, name="Notes"):
+        self.items.append(NoteList(name))
 
     def edit_list(self, list_index, name):
         self.items[list_index].name = name
@@ -32,6 +29,19 @@ class Notes:
     def clear(self):
         self.items.clear()
 
+    def load(self, data):
+        for _note_list in data:
+            note_list = NoteList(_note_list['name'], _note_list['datetime_created'])
+            note_list.items = [
+                NoteItem(item['title'], item['text'], item['datetime_created']) for item in _note_list['items']
+            ]
+            self.items.append(note_list)
+
+    @property
+    def data(self):
+        return [note_list.data for note_list in self.items]
+
+    # TEMP
     def print(self, show_header=True, show_names=True):
         if show_header:
             print("Notes")
@@ -42,11 +52,8 @@ class Notes:
 class NoteList:
     def __init__(self, name="Notes", datetime_created=None):
         self.name = name
-        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
+        self.datetime_created = str(datetime.datetime.now()) if datetime_created is None else str(datetime_created)
         self.items = []
-
-    def __str__(self):
-        return str(self.__dict__)
 
     def add_note(self, title, text=""):
         self.items.append(NoteItem(title, text))
@@ -63,6 +70,13 @@ class NoteList:
     def clear(self):
         self.items.clear()
 
+    @property
+    def data(self):
+        data = self.__dict__
+        data['items'] = [note.__dict__ for note in self.items]
+        return data
+
+    # TEMP
     def print(self, show_name=True):
         if show_name:
             print(self.name)
@@ -74,7 +88,4 @@ class NoteItem:
     def __init__(self, title="New Note", text="", datetime_created=None):
         self.title = title
         self.text = text
-        self.datetime_created = datetime.datetime.now() if datetime_created is None else datetime_created
-
-    def __str__(self):
-        return str(self.__dict__)
+        self.datetime_created = str(datetime.datetime.now()) if datetime_created is None else str(datetime_created)
