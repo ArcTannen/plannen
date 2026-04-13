@@ -6,8 +6,7 @@ from checklists import Checklists
 from notes import Notes
 
 
-_data_dir = ''
-_data_fn = 'save.json'  # TEMP
+data_dir = ''
 
 planner = Planner()
 checklists = Checklists()
@@ -22,9 +21,9 @@ def data():
     }
 
 def load():
-    if not exists(_data_fn):
+    if not exists(data_fn()):
         return
-    with open(_data_fn) as fd:
+    with open(data_fn()) as fd:
         data = json.load(fd)
 
     planner.load(data['planner'])
@@ -32,8 +31,11 @@ def load():
     notes.load(data['notes'])
 
 def save():
-    with open(_data_fn, 'w') as fd:
+    with open(data_fn(), 'w') as fd:
         json.dump(data(), fd)
+
+def data_fn():
+    return join(data_dir, 'save.json')
 
 
 if __name__ == '__main__':

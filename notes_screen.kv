@@ -1,0 +1,81 @@
+<Notes>:
+  name: 'notes'
+  data: app.notes.data
+
+  BoxLayout:
+    orientation: 'vertical'
+
+    NotesMenu:
+      Button:
+        text: '<'
+        font_size: dp(24)
+        size_hint_x: None
+        width: self.height
+        on_release: app.sm.current = 'dashboard'
+
+      Label:
+        text: 'Notes'
+        font_size: dp(32)
+
+      Button:
+        text: '+'
+        font_size: dp(24)
+        size_hint_x: None
+        width: self.height
+        on_release: root.add_list()
+
+    RecycleView:
+      data: root.data_for_widgets
+      viewclass: 'NotesItem'
+      RecycleBoxLayout:
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        default_size_hint: 1, None
+        default_size: None, dp(56)
+        spacing: dp(1)
+
+
+<NotesMenu@BoxLayout+Background>:
+  size_hint_y: None
+  height: dp(56)
+  padding: dp(4)
+  background_color: LTGRAY
+
+
+<NotesItem@BoxLayout+Background>:
+  list_index: -1
+  list_name: ''
+
+  size_hint_y: None
+  height: dp(56)
+  padding: dp(4)
+  background_color: GRAY
+
+  Label:
+    text: root.list_name
+
+  Button:
+    text: '>'
+    font_size: dp(24)
+    size_hint_x: None
+    width: self.height
+
+
+<NotelistItem@BoxLayout+Background>:
+  note_index: -1
+  note_name: ''
+
+  size_hint_y: None
+  height: dp(56)
+  padding: dp(4)
+  background_color: GRAY
+
+  Label:
+    text: root.note_name
+
+  Button:
+    text: '>'
+    font_size: dp(24)
+    size_hint_x: None
+    width: self.height

@@ -1,0 +1,36 @@
+<CalendarView>:
+  weekdays: weekdays
+
+  BoxLayout:
+    orientation: 'vertical'
+    size: root.size
+
+    CalendarHeader:
+      text: root.header
+      size_hint: 1, .25
+
+    CalendarWeekdays:
+      id: weekdays
+      size_hint: 1, .1
+
+    RecycleView:
+      data: root.days_for_widgets
+      viewclass: 'CalendarDay'
+      RecycleGridLayout:
+        cols: 7
+        padding: dp(2)
+        spacing: dp(2)
+        default_size_hint: 1, 1
+
+
+<CalendarHeader@Label+Background>:
+  font_size: dp(32)
+  background_color: DKGRAY
+
+
+<CalendarWeekdays@BoxLayout+Background>:
+  background_color: GRAY
+
+
+<CalendarDay@RoundedButton>:
+  button_color: DKGRAY

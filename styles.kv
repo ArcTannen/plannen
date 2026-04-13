@@ -1,0 +1,39 @@
+#:import utils kivy.utils
+
+# COLORS
+#:set DKGRAY (32/255, 32/255, 32/255, 1)
+#:set GRAY (64/255, 64/255, 64/255, 1)
+#:set LTGRAY (96/255, 96/255, 96/255, 1)
+
+
+<Screen>:
+  canvas.before:
+    Color:
+      rgba: DKGRAY
+    Rectangle:
+      size: self.size
+
+
+<Background@Widget>:
+  background_color: 0, 0, 0, 0
+  canvas.before:
+    Color:
+      rgba: self.background_color
+    Rectangle:
+      pos: self.pos
+      size: self.size
+
+
+<RoundedButton@Button>:
+  button_color: 0, 0, 0, 0
+  button_radius: 10
+  # Rounded Button
+  background_normal: ''
+  background_color: 0, 0, 0, 0
+  canvas.before:
+    Color:
+      rgba: self.button_color
+    RoundedRectangle:
+      pos: self.pos
+      size: self.size
+      radius: [dp(self.button_radius)]

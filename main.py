@@ -1,72 +1,38 @@
-import datetime
-import calendar
-
 import kivy
 kivy.require('2.3.1')
 from kivy.app import App
-from kivy.uix.widget import Widget
-from kivy.uix.label import Label
-from kivy.properties import StringProperty, NumericProperty, \
-                            ListProperty, ObjectProperty, AliasProperty
-#from kivy.core.window import Window
+from kivy.properties import ObjectProperty
 
-
-class CalendarView(Widget):
-    header = StringProperty()
-    weekdays = ObjectProperty()
-    month = NumericProperty()
-    year = NumericProperty()
-    days = ListProperty()
-
-    first_day = calendar.SUNDAY
-    cal = calendar.Calendar(first_day)
-
-    def __init__(self, month=None, year=None, dt=None, **kwargs):
-        super().__init__(**kwargs)
-
-        dt = dt if dt is not None else datetime.datetime.now()
-        month = month if month is not None else dt.month
-        year = year if year is not None else dt.year
-        self.month = month
-        self.year = year
-
-        self.set_header()
-        self.set_weekdays()
-        self.set_days()
-
-    def set_header(self, text=None):
-        self.header = text if text is not None else f'{calendar.month_name[self.month]} {self.year}'
-
-    def set_weekdays(self):
-        for weekday in self.cal.iterweekdays():
-            self.weekdays.add_widget(Label(text=calendar.day_name[weekday][:3]))
-
-    def set_days(self):
-        self.days = self.cal.itermonthdays4(self.year, self.month)
-
-    def _get_days_for_widgets(self):
-        return [{
-            'text': str(day),
-            'disabled': month != self.month}
-            for year, month, day, weekday in self.days]
-
-    days_for_widgets = AliasProperty(_get_days_for_widgets, bind=['days'])
-
-
-class NotesView(Widget):
-    pass
-
-
-class ChecklistView(Widget):
-    pass
+import plannen
+import planner_screen, checklists_screen, notes_screen
 
 
 class PlannenApp(App):
+    from plannen import planner, checklists, notes
+
     def build(self):
-        #Window.clearcolor = (1, 1, 1, 1)
-        #return CalendarView()
-        #return NotesView()
-        return ChecklistView()
+        self.sm = self.root.ids.sm
+        self.dashboard_screen = self.sm.get_screen('dashboard')
+        self.planner_screen = self.sm.get_screen('planner')
+        self.checklists_screen = self.sm.get_screen('checklists')
+        self.notes_screen = self.sm.get_screen('notes')
+
+        plannen.data_dir = self.user_data_dir
+        self.load()
+        self.planner_screen.planner = self.planner
+        self.checklists_screen.checklists = self.checklists
+        self.notes_screen.notes = self.notes
+        self.notes.add_list()
+        print('len:', len(self.notes.items), f'idx: {len(self.notes.items) - 1}')
+
+    def load(self):
+        plannen.load()
+
+    def go_screen(self, screen):
+        if self.sm.has_screen(screen.name):
+            self.sm.remove_widget(self.sm.get_screen(screen.name))
+        self.sm.add_widget(screen)
+        self.sm.current = screen.name
 
 
 if __name__ == '__main__':

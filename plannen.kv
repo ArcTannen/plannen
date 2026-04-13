@@ -1,202 +1,53 @@
 #:kivy 2.3.1
-#:import utils kivy.utils
+#:import NoTransition kivy.uix.screenmanager.NoTransition
 
-# COLORS
-#:set DKGRAY (20/255, 20/255, 20/255, 1)
-#:set GRAY (45/255, 45/255, 45/255, 1)
-#:set LTGRAY (90/255, 90/255, 90/255, 1)
-
-
-# UTILS
-<Background@Widget>:
-  background_color: 0, 0, 0, 0
-  canvas.before:
-    Color:
-      rgba: self.background_color
-    Rectangle:
-      pos: self.pos
-      size: self.size
+#:include styles.kv
+#:include planner_screen.kv
+#:include checklists_screen.kv
+#:include notes_screen.kv
 
 
-<RoundedButton@Button>:
-  button_color: 0, 0, 0, 0
-  button_radius: 10
-  # Rounded Button
-  background_normal: ''
-  background_color: 0, 0, 0, 0
-  canvas.before:
-    Color:
-      rgba: self.button_color
-    RoundedRectangle:
-      pos: self.pos
-      size: self.size
-      radius: [dp(self.button_radius)]
+BoxLayout:
+  orientation: 'vertical'
+
+  MenuBar:
+
+  ScreenManager:
+    id: sm
+    transition: NoTransition()
+
+    Screen:
+      name: 'dashboard'
+    Screen:
+      name: 'planner'
+      #Planner:
+    Notes:
+    Screen:
+      name: 'checklists'
+      ChecklistView:
 
 
-# PLANNEN
-## Calendar
-<CalendarHeader@Label+Background>:
+<MenuBar@BoxLayout+Background>:
+  size_hint_y: None
+  height: dp(64)
+  background_color: LTGRAY
+
+  MenuButton:
+    text: 'Dashboard'
+    on_release: app.sm.current = 'dashboard'  #app.go_screen('dashboard')
+
+  MenuButton:
+    text: 'Planner'
+    on_release: app.sm.current = 'planner'  #app.go_screen('planner')
+
+  MenuButton:
+    text: 'Checklists'
+    on_release: app.sm.current = 'checklists'  #app.go_screen('checklists')
+
+  MenuButton:
+    text: 'Notes'
+    on_release: app.sm.current = 'notes'  #app.go_screen('notes')
+
+
+<MenuButton@Button>:
   font_size: dp(32)
-  background_color: DKGRAY
-
-
-<CalendarWeekdays@BoxLayout+Background>:
-  background_color: GRAY
-
-
-<CalendarDay@RoundedButton>:
-  button_color: DKGRAY
-
-
-<CalendarView>:
-  weekdays: weekdays
-
-  BoxLayout:
-    orientation: 'vertical'
-    size: root.size
-
-    CalendarHeader:
-      text: root.header
-      size_hint: 1, .25
-
-    CalendarWeekdays:
-      id: weekdays
-      size_hint: 1, .1
-
-    RecycleView:
-      data: root.days_for_widgets
-      viewclass: 'CalendarDay'
-      RecycleGridLayout:
-        cols: 7
-        padding: dp(2)
-        spacing: dp(2)
-        default_size_hint: 1, 1
-
-
-## Notes
-<NotesMenu@BoxLayout+Background>:
-  size_hint_y: None
-  height: dp(56)
-  padding: dp(4)
-  background_color: DKGRAY
-
-
-<NotesItem@BoxLayout+Background>:
-  note_index: -1
-  note_title: ''
-
-  size_hint_y: None
-  height: dp(56)
-  padding: dp(4)
-  background_color: GRAY
-
-  Label:
-    text: root.note_title
-
-  Button:
-    text: '>'
-    font_size: dp(24)
-    size_hint_x: None
-    width: self.height
-
-
-<NotesView>:
-  BoxLayout:
-    orientation: 'vertical'
-    size: root.size
-
-    NotesMenu:
-      Button:
-        text: '<'
-        font_size: dp(24)
-        size_hint_x: None
-        width: self.height
-
-      Label:
-        text: 'Notes'
-        font_size: dp(32)
-
-      Button:
-        text: '+'
-        font_size: dp(24)
-        size_hint_x: None
-        width: self.height
-
-    RecycleView:
-      data: [{'note_index': x, 'note_title': f'Note {x}'} for x in range(20)]
-      viewclass: 'NotesItem'
-      RecycleBoxLayout:
-        orientation: 'vertical'
-        size_hint_y: None
-        height: self.minimum_height
-        default_size_hint: 1, None
-        default_size: None, dp(56)
-        spacing: dp(1)
-
-
-## Checklist
-<ChecklistMenu@BoxLayout+Background>:
-  size_hint_y: None
-  height: dp(56)
-  padding: dp(4)
-  background_color: DKGRAY
-
-
-<ChecklistItem@BoxLayout+Background>:
-  item_index: -1
-  item_text: ''
-
-  size_hint_y: None
-  height: dp(56)
-  padding: dp(4)
-  background_color: GRAY
-
-  CheckBox:
-    size_hint_x: None
-    width: self.height
-    #on_active: root.checkbox_click(self)
-
-  Label:
-    text: root.item_text
-
-  Button:
-    text: '>'
-    font_size: dp(24)
-    size_hint_x: None
-    width: self.height
-
-
-<ChecklistView>:
-  checklist_name: 'Checklist'
-
-  BoxLayout:
-    orientation: 'vertical'
-    size: root.size
-
-    ChecklistMenu:
-      Button:
-        text: '<'
-        font_size: dp(24)
-        size_hint_x: None
-        width: self.height
-
-      Label:
-        text: root.checklist_name
-        font_size: dp(32)
-
-      Button:
-        text: '+'
-        font_size: dp(24)
-        size_hint_x: None
-        width: self.height
-
-    RecycleView:
-      data: [{'item_index': x, 'item_text': f'Item {x}'} for x in range(20)]
-      viewclass: 'ChecklistItem'
-      RecycleBoxLayout:
-        orientation: 'vertical'
-        size_hint_y: None
-        height: self.minimum_height
-        default_size_hint: 1, None
-        default_size: None, dp(56)
-        spacing: dp(1)
